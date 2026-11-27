@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 type menu = { name: string; icon: any; href: string }[];
 
@@ -48,9 +48,36 @@ const memberMenu: menu = [
 
 export default function AuthLayout({ children }: any) {
   const path = usePathname();
+  const [token, setToken]: any = useState(null);
 
   const { data: session } = authClient.useSession();
   const user: any = session?.user;
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const getToken = async () => {
+      try {
+        const { data, error } = await authClient.token();
+        if (error) {
+          return;
+        }
+
+        if (isMounted) {
+          setToken(data?.token);
+        }
+      } catch (error) {
+        console.error("Failed to fetch token:", error);
+      }
+    };
+
+    getToken();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  console.log("Dashboard Layout file", token);
 
   if (!user) {
     console.log("User not Found");

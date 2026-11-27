@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -18,6 +15,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -77,16 +76,23 @@ const chartData = [
   { month: "Dec", value: 96 },
 ];
 
-export default function DashboardPage() {
-  const [activePage, setActivePage] = useState("Dashboard");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [period, setPeriod] = useState("This year");
+export const instant = false;
 
-  const { data: session, error, isPending } = authClient.useSession();
-  const user = session?.user;
+export default async function DashboardPage() {
+  // const { data: session, error, isPending } = authClient.useSession();
+  // const user = session?.user;
 
-  console.log(user);
-  console.log(isPending);
+  // console.log(session);
+  // console.log(isPending);
+
+  const { session, user }: any = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  const { token } = await auth.api.getToken({
+    headers: await headers(),
+  });
+  console.log("From Server", token);
 
   return (
     <>
@@ -150,100 +156,6 @@ export default function DashboardPage() {
       </section>
 
       {/* -------------------------------------------------------------------------- */}
-
-      {/* Chart and activity */}
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-3 mt-5">
-        <div
-          className="rounded-2xl border border-slate-200 bg-white
-              p-5 shadow-sm sm:p-6 xl:col-span-2"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h4 className="font-bold">Revenue Overview</h4>
-              <p className="mt-1 text-sm text-slate-500">
-                Track your business performance
-              </p>
-            </div>
-            <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              aria-label="Chart time period"
-              className="rounded-lg border border-slate-200 bg-white
-                    px-3 py-2 text-sm outline-none focus:border-blue-500"
-            >
-              <option>This year</option>
-              <option>This month</option>
-              <option>This week</option>
-            </select>
-          </div>
-
-          <div className="mt-8 flex h-56 gap-3">
-            <div
-              className="flex flex-col justify-between pb-7
-                  text-right text-xs text-slate-400"
-            >
-              <span>$10k</span>
-              <span>$7.5k</span>
-              <span>$5k</span>
-              <span>$2.5k</span>
-              <span>$0</span>
-            </div>
-            <div
-              className="relative flex flex-1 items-end justify-around
-                  gap-1 border-b border-l border-slate-200 pb-0"
-            >
-              <div
-                className="pointer-events-none absolute inset-0
-                    flex flex-col justify-between pb-0"
-              >
-                {[0, 1, 2, 3].map((line) => (
-                  <div
-                    key={line}
-                    className="w-full border-t border-dashed
-                          border-slate-100"
-                  />
-                ))}
-              </div>
-              {chartData.map((item, index) => (
-                <div
-                  key={item.month}
-                  className="group relative z-10 flex h-full flex-1
-                        flex-col items-center justify-end"
-                >
-                  <div
-                    title={`${item.month}: ${item.value}%`}
-                    className={`w-full max-w-7 rounded-t-md transition
-                          hover:opacity-75 sm:max-w-9 ${
-                            index === chartData.length - 1
-                              ? "bg-blue-600"
-                              : "bg-blue-100 hover:bg-blue-300"
-                          }`}
-                    style={{ height: `${item.value}%` }}
-                  />
-                  <span
-                    className="absolute -bottom-6 text-[10px]
-                        text-slate-400 sm:text-xs"
-                  >
-                    {item.month}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-10 flex items-center gap-2 text-sm">
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-            <span className="text-slate-500">Revenue performance</span>
-            <span
-              className="ml-auto flex items-center gap-1
-                  font-semibold text-emerald-600"
-            >
-              <ArrowUpRight size={16} />
-              18.6%
-            </span>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
