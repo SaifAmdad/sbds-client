@@ -16,6 +16,7 @@ import {
   LogOut,
   Menu,
   ShieldUser,
+  UserGroup,
   Users,
   X,
 } from "lucide-react";
@@ -26,7 +27,6 @@ import { Suspense, useEffect, useState } from "react";
 type menu = { name: string; icon: any; href: string }[];
 
 const menuItems = [
-  // { name: "Home", icon: House, href: "/" },
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { name: "Profile", icon: CircleUser, href: "/profile" },
   { name: "MySavings", icon: HandCoins, href: "/savings" },
@@ -37,13 +37,22 @@ const menuItems = [
 
 const adminMenu: menu = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+  { name: "Profile", icon: CircleUser, href: "/profile" },
+  { name: "MySavings", icon: HandCoins, href: "/savings" },
   { name: "Users", icon: Users, href: "/users" },
-  { name: "Transactions", icon: BanknoteArrowUp, href: "/transactions" },
+  { name: "Transactions", icon: Banknote, href: "/transactions" },
+  { name: "Add Fund", icon: BanknoteArrowUp, href: "/add-fund" },
+  { name: "All Users", icon: UserGroup, href: "/users-admin" },
 ];
 
-const memberMenu: menu = [
-  { name: "Home", icon: House, href: "/" },
+const memberMenu = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+  { name: "Profile", icon: CircleUser, href: "/profile" },
+  { name: "MySavings", icon: HandCoins, href: "/savings" },
+];
+const userMenu = [
+  { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+  { name: "Profile", icon: CircleUser, href: "/profile" },
 ];
 
 export default function AuthLayout({ children }: any) {
@@ -77,11 +86,19 @@ export default function AuthLayout({ children }: any) {
       isMounted = false;
     };
   }, []);
-  console.log("Dashboard Layout file", token);
 
-  if (!user) {
-    console.log("User not Found");
-  }
+  //  const roleBasedNav = <div>
+  //  {{if(user.role){
+  //   return "hi"
+  //  }}}
+  //  </div>
+
+  // console.log("Layout", user);
+  // console.log("token", token);
+
+  const userNav = <></>;
+  const adminNav = <></>;
+  const accountantNav = <></>;
 
   const [activePage, setActivePage] = useState(
     path.slice(1, path.length).toLocaleUpperCase(),

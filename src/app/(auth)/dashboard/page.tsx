@@ -10,6 +10,8 @@ import {
   MoreHorizontal,
   ArrowUpRight,
   LogOut,
+  CreditCardCheck,
+  UserGroup,
   BanknoteArrowUp,
   BangladeshiTaka,
 } from "lucide-react";
@@ -35,6 +37,7 @@ const stats = [
     icon: Users,
     color: "bg-blue-50 text-blue-600",
   },
+
   {
     title: "Total Amount",
     value: `12,840`,
@@ -92,7 +95,58 @@ export default async function DashboardPage() {
   const { token } = await auth.api.getToken({
     headers: await headers(),
   });
-  console.log("From Server", token);
+
+  const res = await fetch(`https://sdbs-server.onrender.com/users-admin`);
+  const res1 = await fetch(`https://sdbs-server.onrender.com/all-transactions`);
+  const { transactions } = await res1.json();
+  const { users, pagination } = await res.json();
+  let totalAmount = 0;
+  const totalTransactions = transactions.length;
+
+  transactions.map((t: any) => {
+    totalAmount = totalAmount + t.amount;
+    return t.amount;
+  });
+
+  console.log(totalTransactions);
+
+  const { totalUser, totalPage, prevPage, nextPage, currentPage } = pagination;
+
+  const state = [
+    {
+      title: "Total Members",
+      value: totalUser,
+      change: "+12.5%",
+      positive: true,
+      icon: Users,
+      color: "bg-blue-50 text-blue-600",
+    },
+    {
+      title: "Total Amount",
+      value: totalAmount,
+      change: "+8.2%",
+      positive: true,
+      icon: BangladeshiTaka,
+      color: "bg-emerald-50 text-emerald-600",
+    },
+
+    {
+      title: "Total Transactions",
+      value: totalTransactions,
+      change: "-2.4%",
+      positive: false,
+      icon: CreditCardCheck,
+      color: "bg-violet-50 text-violet-600",
+    },
+    {
+      title: "Total Users",
+      value: totalUser,
+      change: "+12.5%",
+      positive: true,
+      icon: UserGroup,
+      color: "bg-blue-50 text-blue-600",
+    },
+  ];
 
   return (
     <>
@@ -101,7 +155,7 @@ export default async function DashboardPage() {
         className="grid grid-cols-1 gap-4 sm:grid-cols-2
             xl:grid-cols-4"
       >
-        {stats.map((stat) => {
+        {state.map((stat) => {
           const Icon = stat.icon;
           const ChangeIcon = stat.positive ? TrendingUp : TrendingDown;
 
@@ -134,7 +188,7 @@ export default async function DashboardPage() {
                 <h4 className="text-2xl font-bold tracking-tight">
                   {stat.value}
                 </h4>
-                <span
+                {/* <span
                   className={`flex items-center gap-1 rounded-lg
                         px-2 py-1 text-xs font-semibold
                         ${
@@ -145,10 +199,10 @@ export default async function DashboardPage() {
                 >
                   <ChangeIcon size={13} />
                   {stat.change}
-                </span>
+                </span> */}
               </div>
               <p className="mt-2 text-xs text-slate-400">
-                Compared to last month
+                Click to see details
               </p>
             </div>
           );

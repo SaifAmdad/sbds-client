@@ -18,7 +18,8 @@
     "react-dom": "19.3.0",
     "react-icons": "^5.7.0",
     "react-toastify": "^11.1.0",
-    "resend": "^6.36.0"
+    "resend": "^6.36.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
